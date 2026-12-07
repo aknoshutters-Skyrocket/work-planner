@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Work Planner</title>
+  <meta name="description" content="A personal day planner linked to Claude through Google Sheets." />
+  <meta name="theme-color" content="#FAFAF7" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <img src="icons/icon.svg" alt="" class="brand-mark" />
+      <span>Work Planner</span>
+    </div>
+    <nav class="tabs" id="tabs">
+      <button data-view="day" class="tab active">Day</button>
+      <button data-view="month" class="tab">Month</button>
+      <button data-view="money" class="tab">Money</button>
+      <button data-view="pillars" class="tab">Pillars</button>
+      <button data-view="night" class="tab">10 PM review</button>
+    </nav>
+    <div class="top-actions">
+      <span class="sync-pill" id="syncPill" title="Data source">Demo</span>
+      <button class="icon-btn" id="refreshBtn" title="Refresh from Google Sheet" aria-label="Refresh">
+        <svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7" /></svg>
+      </button>
+      <button class="icon-btn" id="settingsBtn" title="Settings" aria-label="Settings">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="view" class="view"></main>
+
+  <nav class="bottom-nav" id="bottomNav">
+    <button data-view="day" class="active">Day</button>
+    <button data-view="month">Month</button>
+    <button data-view="money">Money</button>
+    <button data-view="pillars">Pillars</button>
+    <button data-view="night">10 PM</button>
+  </nav>
+
+  <!-- Task editor drawer -->
+  <div class="scrim" id="scrim"></div>
+  <aside class="drawer" id="drawer" aria-hidden="true"></aside>
+
+  <!-- Settings dialog -->
+  <dialog id="settingsDialog" class="dialog">
+    <form method="dialog" id="settingsForm">
+      <h2>Connect your Google Sheet</h2>
+      <p class="muted">Your tasks live in a private Google Sheet in your own Drive. This app only reads and writes that sheet from your browser.</p>
+      <label>Google OAuth Client ID
+        <input name="clientId" id="clientIdInput" placeholder="xxxx.apps.googleusercontent.com" autocomplete="off" />
+      </label>
+      <label>Sheet link or ID
+        <input name="sheetId" id="sheetIdInput" placeholder="https://docs.google.com/spreadsheets/d/..." autocomplete="off" />
+      </label>
+      <div class="dialog-actions">
+        <button type="button" class="btn ghost" id="useDemoBtn">Use demo data</button>
+        <button type="button" class="btn ghost" id="signOutBtn">Sign out</button>
+        <button type="submit" class="btn primary" id="connectBtn">Save and sign in</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <script src="config.js"></script>
+  <script src="sample-data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
