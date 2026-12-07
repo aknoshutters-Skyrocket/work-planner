@@ -142,8 +142,13 @@ input, select, textarea { font: inherit; color: inherit; }
   transition: var(--fast); cursor: pointer;
 }
 .task:hover { transform: translateY(-1px); box-shadow: var(--shadow); }
-.task.done { opacity: 0.55; }
-.task.done .task-title { text-decoration: line-through; }
+/* Done = green, missed (past date, not done) = red */
+.task.done { background: #EAFBF3; border-color: #BDEBD6; border-left-color: #20C997; }
+.task.done .task-title { text-decoration: line-through; color: #4F7F6B; }
+.task.done .task-note, .task.done .tag { opacity: 0.7; }
+.task.done .check.on { background: #20C997; border-color: #20C997; }
+.task.missed { background: #FFF1F1; border-color: #FFD0D2; border-left-color: #FF5A5F; }
+.task.missed .check { border-color: #FF5A5F; }
 .check {
   width: 22px; height: 22px; flex: none; margin-top: 1px; border-radius: 7px;
   border: 2px solid #CFCFC8; background: #fff; display: grid; place-items: center; transition: var(--fast);
@@ -329,4 +334,31 @@ label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-w
   }
   .bottom-nav button { border: 0; background: transparent; padding: 8px 0; border-radius: 10px; font-size: 13px; font-weight: 600; color: var(--muted); }
   .bottom-nav button.active { color: var(--ink); background: var(--soft); }
+}
+
+
+/* ---------- Filter chips ---------- */
+.fchips { display: flex; gap: 8px; flex-wrap: wrap; }
+.fchip {
+  border: 1px solid var(--line); background: var(--card); color: var(--ink-2);
+  padding: 7px 16px; border-radius: 999px; font: 600 13px var(--body); cursor: pointer; transition: var(--fast);
+}
+.fchip:hover { border-color: #CFCFC8; }
+.fchip.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+/* ---------- Carried-over box (right column) ---------- */
+.carry-box { border: 1px solid #FFD0D2; background: #FFF8F8; }
+.carry-box.clear { border-color: #BDEBD6; background: #F1FCF7; color: #0B7A57; }
+.carry-list { display: flex; flex-direction: column; gap: 4px; }
+.carry-item { display: flex; align-items: flex-start; gap: 10px; padding: 10px 0; border-top: 1px solid #FFE3E4; }
+.carry-item:first-child { border-top: 0; padding-top: 2px; }
+.carry-item .check { border-color: #FF5A5F; }
+.carry-item .task-title { font-size: 14px; }
+.carry-item .carry-actions { display: flex; gap: 4px; flex: none; flex-wrap: nowrap; margin-left: 0; }
+.carry-item .carry-actions .btn.small { padding: 4px 8px; font-size: 12px; }
+@media (max-width: 760px) {
+  /* On phones the right column drops below; lift the carried-over box to the very top. */
+  .grid-day { display: flex; flex-direction: column; gap: 24px; }
+  .grid-day > aside { display: contents; }
+  .grid-day .carry-box { order: -1; }
 }

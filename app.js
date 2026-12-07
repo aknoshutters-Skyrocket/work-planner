@@ -102,6 +102,7 @@
     headers: {}, // actual header order per tab, read from the Sheet
     view: "day",
     selected: todayISO(),
+    filter: store.get("filter", "all"),
     monthCursor: todayISO().slice(0, 8) + "01",
     lastLoad: 0,
   };
@@ -356,8 +357,9 @@
   function taskRow(t, { showDate = false } = {}) {
     const p = pillar(t.pillar);
     const block = state.data.blocks.find((b) => b.code === t.block);
-    return `<div class="task ${isDone(t) ? "done" : ""}" style="--accent:${p.color}" data-action="edit-task" data-id="${esc(t.id)}">
-      <button class="check ${isDone(t) ? "on" : ""}" data-action="toggle-task" data-id="${esc(t.id)}" aria-label="Mark done"></button>
+    const missed = !isDone(t) && t.date && t.date < todayISO();
+    return `<div class="task ${isDone(t) ? "done" : ""} ${missed ? "missed" : ""}" style="--accent:${p.color}" data-action="edit-task" data-id="${esc(t.id)}">
+      <button class="check ${isDone(t) ? "on" : ""}" data-action="toggle-task" data-id="${esc(t.id)}" aria-label="${isDone(t) ? "Mark not done" : "Mark done"}"></button>
       <div class="task-body">
         <div class="task-title">${esc(t.title)}</div>
         <div class="task-meta">
@@ -367,6 +369,24 @@
           ${showDate && t.date ? `<span class="tag">${esc(fmt(t.date, { day: "numeric", month: "short" }))}</span>` : ""}
         </div>
         ${t.notes ? `<div class="task-note">${esc(t.notes)}</div>` : ""}
+      </div>
+    </div>`;
+  }
+
+  // Compact row for the "Carried over" box: tick it, or send it to today / tomorrow.
+  function carryRow(t) {
+    const today = todayISO();
+    return `<div class="carry-item">
+      <button class="check" data-action="toggle-task" data-id="${esc(t.id)}" aria-label="Mark done"></button>
+      <div class="task-body" data-action="edit-task" data-id="${esc(t.id)}" style="cursor:pointer">
+        <div class="task-title">${esc(t.title)}</div>
+        <div class="task-meta"><span class="tag urgent">${esc(fmt(t.date, { day: "numeric", month: "short" }))} · ${-daysBetween(today, t.date)}d ago</span>${
+          t.priority === "urgent" ? `<span class="tag urgent">Urgent</span>` : ""
+        }</div>
+      </div>
+      <div class="carry-actions">
+        <button class="btn small ghost" data-action="move" data-id="${esc(t.id)}" data-to="${today}">Today</button>
+        <button class="btn small ghost" data-action="move" data-id="${esc(t.id)}" data-to="${addDays(today, 1)}">Tmrw</button>
       </div>
     </div>`;
   }
@@ -435,8 +455,11 @@
   // ---------- DAY VIEW ----------
   function viewDay() {
     const d = state.selected;
-    const all = tasksOn(d);
-    const open = all.filter((t) => !isDone(t));
+    const dayAll = tasksOn(d);
+    const open = dayAll.filter((t) => !isDone(t));
+    const doneCount = dayAll.length - open.length;
+    const f = state.filter; // "all" | "todo" | "done"
+    const all = f === "todo" ? open : f === "done" ? dayAll.filter(isDone) : dayAll;
     const urgent = sortTasks(all.filter((t) => t.priority === "urgent"));
     const other = all.filter((t) => t.priority !== "urgent");
     const habits = habitsDue(d);
@@ -511,14 +534,11 @@
 
         <div class="card">${quickAdd(d, `Add to ${relLabel(d).toLowerCase()}… e.g. ! Call client #Cash @B`)}</div>
 
-        ${
-          late.length
-            ? `<section class="card" style="border:1px solid #FFD0D2">
-            <div class="card-head"><h2><span class="dot" style="background:var(--urgent)"></span>Carried over <span class="count">${late.length}</span></h2>
-            <button class="btn small ghost" data-action="carry-all" data-to="${d}">Move all to today</button></div>
-            <div class="task-list">${sortTasks(late).map((t) => taskRow(t, { showDate: true })).join("")}</div></section>`
-            : ""
-        }
+        <div class="fchips" role="tablist" aria-label="Filter tasks">
+          ${[["all", `All ${dayAll.length}`], ["todo", `To do ${open.length}`], ["done", `Done ${doneCount}`]]
+            .map(([k, label]) => `<button class="fchip ${f === k ? "on" : ""}" data-action="set-filter" data-f="${k}">${label}</button>`)
+            .join("")}
+        </div>
 
         <section class="card">
           <div class="card-head"><h2><span class="dot" style="background:var(--urgent)"></span>Must-do <span class="count">${urgent.length}</span></h2></div>
@@ -537,6 +557,16 @@
       </div>
 
       <aside class="stack">
+        ${
+          late.length
+            ? `<section class="card carry-box">
+            <div class="card-head"><h3><span class="dot" style="background:var(--urgent)"></span>Carried over <span class="count">${late.length}</span></h3>
+            <button class="btn small ghost" data-action="carry-all" data-to="${d}">All to today</button></div>
+            <div class="carry-list">${sortTasks(late).map(carryRow).join("")}</div></section>`
+            : isToday
+            ? `<section class="card carry-box clear"><div class="card-head" style="margin:0"><h3>✓ Nothing carried over</h3></div></section>`
+            : ""
+        }
         ${miniCal(d)}
         <section class="card">
           <div class="card-head"><h3><span class="dot" style="background:var(--habit)"></span>Habits</h3><span class="count">${hDone}/${habits.length}</span></div>
@@ -942,6 +972,11 @@
       case "edit-task":
         editTask(id);
         break;
+      case "set-filter":
+        state.filter = el.dataset.f;
+        store.set("filter", state.filter);
+        render();
+        break;
       case "cancel-task": {
         const t = findTask(id);
         closeDrawer();
@@ -973,7 +1008,7 @@
       case "move": {
         const t = findTask(id);
         if (t) await updateTask(t, { date: el.dataset.to });
-        toast(el.dataset.to ? "Moved to tomorrow" : "Sent to backlog");
+        toast(!el.dataset.to ? "Sent to backlog" : el.dataset.to === todayISO() ? "Moved to today" : "Moved to tomorrow");
         break;
       }
       case "carry-all": {
