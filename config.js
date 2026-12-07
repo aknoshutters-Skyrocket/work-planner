@@ -4,7 +4,7 @@
 window.PLANNER_CONFIG = {
   // Paste your Google OAuth Client ID here after the Google Cloud setup
   // (or paste it in the app's Settings dialog instead).
-  clientId: "",
+  clientId: "770758066039-snhudvki5nmeobp92dib23222ejb7mgs.apps.googleusercontent.com",
 
   // Google permission the app asks for: read/write your Google Sheets.
   scope: "https://www.googleapis.com/auth/spreadsheets",
