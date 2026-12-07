@@ -44,6 +44,27 @@ No server and no database to pay for. The app is static files on GitHub Pages, a
 | Blocks | code, start, end, label |
 | Notes | date, text |
 
+## Set it up in 15 minutes
+
+**What you need:** a Google account and a GitHub account. That's all, and it's free.
+
+1. **Copy the code.** Click **Fork** on this page. You get your own copy of the app.
+2. **Publish it.** In your copy, go to **Settings → Pages** and choose **Deploy from branch: main / root**. In a minute your app is live at `https://YOUR-NAME.github.io/work-planner/`.
+3. **Make your Sheet.** Create a Google Sheet with the tabs listed under **Sheet format** (Tasks, Money, Habits, HabitLog, Pillars, Blocks, Notes) and the column headers in row 1.
+4. **Give the app a key (Google Cloud).**
+   - Create a project and enable the **Google Sheets API**.
+   - Under **Google Auth Platform**, set up the consent screen (External, testing mode) and add yourself as a test user.
+   - Create a **Web application** client. Under **Authorised JavaScript origins**, add `https://YOUR-NAME.github.io` and copy the **Client ID**.
+5. **Connect.** Open your app and go to **Settings**. Paste the Client ID and your Sheet link, then sign in. When Google says it hasn't verified the app, click **Continue**: it's your own app.
+
+**After setup, daily use is simple:**
+
+- Open the app and tap a date to see that day's must-dos, time blocks, habits and money.
+- Type `! Call client #Cash @B` to add an urgent task in a second.
+- At night, use **10 PM review** to close the day and plan tomorrow.
+- Or just tell your AI assistant *"move X to Friday"*. It edits the Sheet, and the app shows the change on refresh.
+- Install it on your phone with **Add to Home screen**.
+
 ## Run it yourself
 
 1. Make a copy of a Sheet with the tabs above.
